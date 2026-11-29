@@ -1,0 +1,7 @@
+import DiagonalFewnomial.PrimalSystem
+import DiagonalFewnomial.RootPersistence
+import DiagonalFewnomial.SwitchLift
+import DiagonalFewnomial.SymmetricReduction
+import DiagonalFewnomial.WitnessB22
+import DiagonalFewnomial.WitnessB23
+import DiagonalFewnomial.DiagonalRecord

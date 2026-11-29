@@ -1,0 +1,19 @@
+import DiagonalFewnomial
+
+#print axioms DiagonalFewnomial.switchable_B22_7_3
+#print axioms DiagonalFewnomial.bound_B22_ge_7
+#print axioms DiagonalFewnomial.bound_B32_ge_10
+#print axioms DiagonalFewnomial.bound_B33_ge_17
+#print axioms DiagonalFewnomial.hasLaurent_B23_13
+#print axioms DiagonalFewnomial.bound_B23_ge_13
+#print axioms DiagonalFewnomial.bound_B55_ge_130
+#print axioms DiagonalFewnomial.bound_B5r_5r_ge_130_pow
+#print axioms DiagonalFewnomial.bound_B10_10_ge_16900
+#print axioms DiagonalFewnomial.diagonal_integer_breakthrough
+#print axioms DiagonalFewnomial.diagonal_base_gt_sqrt7
+#print axioms DiagonalFewnomial.diagonal_xi_gt_el_hilany
+#print axioms DiagonalFewnomial.bound_B77_ge_910
+#print axioms DiagonalFewnomial.bound_B99_ge_6370
+#print axioms DiagonalFewnomial.bound_Bn2_ge_3n_add_1
+#print axioms DiagonalFewnomial.bound_B43_ge_27
+#print axioms DiagonalFewnomial.bound_B44_ge_44

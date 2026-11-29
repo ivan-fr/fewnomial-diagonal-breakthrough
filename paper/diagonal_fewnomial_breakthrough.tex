@@ -1,0 +1,445 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!50!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\posR}{\R_{>0}}
+
+\title[Breaking the Diagonal Fewnomial World Record]{Breaking the Diagonal Fewnomial World Record:\\
+$B(5, 5) \ge 130$ and Strict Dominance Over El Hilany (2017)}
+
+\author{Ivan Besevic}
+\date{November 2026}
+
+\begin{document}
+
+\begin{abstract}
+Let $B(n, k)$ denote the maximum number of distinct strictly positive nondegenerate real solutions of a system of $n$ real Laurent polynomials in $n$ variables supported on at most $n + k + 1$ monomials, and let $\xi(\alpha) = \limsup_{n/(n+k)\to \alpha} B(n, k)^{1/(n+k)}$ be the associated asymptotic root-growth constant along ray $\alpha \in (0, 1)$.
+Since El Hilany's (2017) tropical construction $B(2, 2) \ge 7$, the best known lower bound along the diagonal $n = k$ ($\alpha = 1/2$) has been $B(2m, 2m) \ge 7^m$, yielding diagonal base $\sqrt{7} \approx 2.6457513$ and $\xi(1/2) \ge 7^{1/4} \approx 1.6265766$.
+
+We break this nine-year-old diagonal bound unconditionally via two completely elementary, zero-tropical symmetric bivariate Laurent systems:
+(i)~a 5-monomial \emph{switchable} witness for $B(2, 2) \ge 7$ with single-digit exponents whose deletion of a single non-constant monomial leaves $3$ nondegenerate positive roots, yielding $B(3, 2) \ge 10$, $B(3, 3) \ge 17$, and $B(n, 2) \ge 3n + 1$ ($\forall n \ge 2$) via universal $d$-fold monomial switching; and
+(ii)~a 6-monomial symmetric witness proving $B(2, 3) \ge 13$.
+Taking the disjoint product of $B(2, 3) \ge 13$ and $B(3, 2) \ge 10$ (sharing the constant monomial~$1$) yields an explicit 5-variable, 11-monomial sparse polynomial system with $13 \times 10 = 130$ distinct nondegenerate positive roots, establishing
+\[
+  B(5, 5) \ge 130, \qquad B(5r, 5r) \ge 130^r \quad (\forall r \ge 1),
+\]
+and an explicit crossover $B(10, 10) \ge 16\,900 > 16\,807 = 7^5$.
+Consequently,
+\[
+  B(5r, 5r)^{1/(5r)} \ge 130^{1/5} \approx 2.6472117 > \sqrt{7}, \qquad
+  \xi\!\left(\tfrac{1}{2}\right) \ge 130^{1/10} \approx 1.6270254 > 7^{1/4}.
+\]
+Combined with off-diagonal monomial-switching bounds on $(0, 1/2) \cup (1/2, 1)$, this strictly improves the published state-of-the-art asymptotic envelope at every $\alpha \in (0, 1)$, diagonal included.
+Every theorem in this paper is machine-checked from first principles in pure Lean~4.36.0 / Mathlib4 (zero \texttt{sorry}, zero \texttt{native\_decide}, strictly standard axioms) and independently certified to $260$ decimal digits.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Khovanskii's fewnomial theory~\cite{Khovanskii1991} bounds the number of nondegenerate positive real solutions of a sparse polynomial system in $n$ variables purely in terms of the number of distinct monomials $m = n + k + 1$, independently of the degrees.
+Specifically, let $B(n, k)$ denote the supremum (over all $n$-tuples of real polynomials in $n$ variables sharing at most $n + k + 1$ distinct monomials) of the number of distinct strictly positive solutions $x \in \posR^n$ at which the Jacobian matrix $J_F(x)$ is nonsingular ($\det J_F(x) \neq 0$).
+While upper bounds have seen celebrated improvements by Bihan and Sottile~\cite{BihanSottile2007} (giving $B(n, k) \le \frac{e^2 + 3}{4} 2^{\binom{k}{2}} n^k$), constructing lower bounds with large exponential growth remains notoriously difficult.
+
+To measure exponential root growth across all aspect ratios $\alpha \in (0, 1)$, one defines
+\[
+  \xi(\alpha) \;=\; \limsup_{\substack{n + k \to \infty \\ \frac{n}{n+k} \to \alpha}} B(n, k)^{\frac{1}{n+k}}.
+\]
+Prior to the present work, the published lower-bound envelope for $\xi(\alpha)$ was governed by four constructions: Descartes' rule of signs $B(1, k) = k + 1$, the Bihan--Rojas--Sottile (BRS) linear circuits $B(n, 1) = n + 1$~\cite{BRS2009}, the Gale-dual hypercube constructions of Bihan, Santos, and Spaenlehauer~\cite{BSS2018}, and El Hilany's tropical construction~\cite{ElHilany2017} showing $B(2, 2) \ge 7$ (improving Haas's classic $B(2, 2) \ge 5$~\cite{Haas2002} and Li--Rojas--Wang~\cite{LRW2003}).
+On the \emph{diagonal} $n = k$ ($\alpha = 1/2$), taking $m$-fold disjoint products of El Hilany's $B(2, 2) \ge 7$ system sharing the constant monomial $1$ produces $B(2m, 2m) \ge 7^m$, giving the nine-year-old diagonal world record
+\begin{equation}\label{eq:el-hilany}
+  B(2m, 2m)^{1/(2m)} \ge \sqrt{7} \approx 2.6457513, \qquad
+  \xi\!\left(\tfrac{1}{2}\right) \ge 7^{1/4} \approx 1.6265766.
+\end{equation}
+In our companion work~\cite{Besevic2026Switching}, we introduced \emph{universal $d$-fold monomial switching}, a closed dimension-raising operator that strictly improves the entire off-diagonal asymptotic envelope on $(0, 1/2) \cup (1/2, 1)$---leaving only the single diagonal point $\alpha = 1/2$ held by~\eqref{eq:el-hilany}.
+
+\subsection{Main Results}
+
+In this paper we break the diagonal record~\eqref{eq:el-hilany} unconditionally, using two completely elementary symmetric bivariate Laurent systems reduced in closed form to 1-variable real functions (requiring zero tropical geometry or Viro patchworking).
+
+\begin{theorem}[Main Diagonal Breakthrough]\label{thm:main}
+There exists an explicit sparse system of $5$ real polynomials in $5$ variables supported on at most $11$ monomials ($k = 5$) having at least $130$ distinct strictly positive nondegenerate real roots:
+\[
+  B(5, 5) \;\ge\; 130.
+\]
+Consequently, for every integer $r \ge 1$,
+\[
+  B(5r, 5r) \;\ge\; 130^r.
+\]
+In particular, at $n = k = 10$ we obtain the explicit finite crossover
+\[
+  B(10, 10) \;\ge\; 130^2 = 16\,900 \;>\; 16\,807 = 7^5,
+\]
+and asymptotically along the diagonal $\alpha = 1/2$,
+\[
+  \limsup_{n \to \infty} B(n, n)^{1/n} \;\ge\; 130^{1/5} \approx 2.6472117 \;>\; \sqrt{7}, \qquad
+  \xi\!\left(\tfrac{1}{2}\right) \;\ge\; 130^{1/10} \approx 1.6270254 \;>\; 7^{1/4}.
+\]
+\end{theorem}
+
+Theorem~\ref{thm:main} follows by taking the disjoint product (sharing the constant monomial~$1$) of two machine-checked elementary building blocks:
+
+\begin{theorem}[Elementary Switchable $B(2, 2) \ge 7$ and Lifts]\label{thm:witness1}
+The 5-monomial bivariate Laurent system
+\begin{align}
+  p_1(x, y) &= 1 + x^{-1} y - \frac{21}{20}\bigl(x^{-7} y^2 + x y^{-6}\bigr) - \frac{103}{40} x^{-1} = 0, \label{eq:w1-p1} \\
+  p_2(x, y) &= 1 - x^{-1} y + x^{-7} y^2 - x y^{-6} = 0 \label{eq:w1-p2}
+\end{align}
+has at least $7$ distinct nondegenerate positive roots, and deleting the non-constant monomial $w_* = x^{-1}$ leaves at least $3$ distinct nondegenerate positive roots.
+Applying universal $d$-fold monomial switching~\cite{Besevic2026Switching} yields:
+\begin{enumerate}
+  \item $B(2, 2) \ge 7$ (an elementary, zero-tropical proof of El Hilany's bound);
+  \item $B(3, 2) \ge 7 + 3 = 10$ ($d = 1$ lift), and iteratively $B(n, 2) \ge 3n + 1$ for all $n \ge 2$;
+  \item $B(3, 3) \ge 2 \cdot 7 + 3 = 17$ ($d = 2$ lift), improving published~$14$ and companion~$15$;
+  \item $B(4, 3) \ge 27$ and $B(4, 4) \ge 44$ (iterated lifts of $B(3, 3) \ge 17$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Elementary Symmetric $B(2, 3) \ge 13$]\label{thm:witness2}
+The 6-monomial bivariate Laurent system
+\begin{align}
+  F_1(x, y) &= -\frac{872683}{400000} + x^{20} + y^{20}
+    - \frac{5016667}{5000000}\bigl(x^{-87} y^{23} + x^{23} y^{-87}\bigr)
+    - \frac{3449251}{2500000} x^{-40} y^{-40} = 0, \label{eq:w2-f1} \\
+  F_2(x, y) &= \bigl(x^{20} - y^{20}\bigr) + \bigl(x^{-87} y^{23} - x^{23} y^{-87}\bigr) = 0 \label{eq:w2-f2}
+\end{align}
+has at least $13$ distinct nondegenerate positive roots (6 symmetric off-diagonal pairs plus 1 diagonal root). Hence $B(2, 3) \ge 13$.
+\end{theorem}
+
+\begin{corollary}[Additional Finite Diagonal Improvements]\label{cor:finite}
+Taking disjoint products of Theorem~\ref{thm:main} with $B(2, 2) \ge 7$ yields
+\[
+  B(7, 7) \ge 130 \cdot 7 = 910 \; (> 686), \qquad
+  B(9, 9) \ge 130 \cdot 7^2 = 6\,370 \; (> 4\,802).
+\]
+\end{corollary}
+
+\begin{remark}[Verification Scope]
+Every Lean~4 theorem in our formalization proves the existence lower-bound predicate \texttt{AttainsFewnomialBound n k R}: the existence of a sparse polynomial system in $n$ variables supported on at most $n + k + 1$ monomials possessing at least $R$ distinct strictly positive real solutions with $\det J_F(x) \neq 0$.
+We do not claim global $0$-dimensionality of the complex solution set or sharp upper bounds ($= R$).
+\end{remark}
+
+\section{General 1D Symmetric Reduction and Log-Jacobian Factorization}
+
+Both witnesses share a unified symmetric-antisymmetric structure: $F_1(y, x) = F_1(x, y)$ and $F_2(y, x) = -F_2(x, y)$.
+For any bivariate Laurent system $(F_1, F_2)$, denote its logarithmic partial derivatives by
+\[
+  L_{i1}(x, y) = x \frac{\partial F_i}{\partial x}(x, y), \qquad
+  L_{i2}(x, y) = y \frac{\partial F_i}{\partial y}(x, y) \qquad (i \in \{1, 2\}).
+\]
+Since $x, y > 0$, the ordinary Jacobian determinant satisfies $\det J_F(x, y) = (xy)^{-1}\det J_{\log}(x, y)$, where $\det J_{\log} = L_{11} L_{22} - L_{12} L_{21}$.
+
+\begin{lemma}[Curve Chain-Rule Factorization]\label{lem:curve-det}
+Let $(x(u), y(u)) \in \posR^2$ be a differentiable curve on an open interval $I$ satisfying $F_2(x(u), y(u)) = 0$ identically on $I$, and let $g(u) = F_1(x(u), y(u))$.
+Set $\alpha = x'(u)/x(u)$ and $\beta = y'(u)/y(u)$. Then
+\begin{equation}\label{eq:chain-factor}
+  \bigl(L_{11} L_{22} - L_{12} L_{21}\bigr)(\alpha - \beta) \;=\; (L_{21} + L_{22}) \, g'(u).
+\end{equation}
+In particular, if $L_{21} + L_{22} \neq 0$ and $g'(u) \neq 0$, then $\det J_{\log}(x(u), y(u)) \neq 0$.
+\end{lemma}
+
+\begin{proof}
+Differentiating $g(u) = F_1(x(u), y(u))$ and $0 = F_2(x(u), y(u))$ yields $g'(u) = L_{11}\alpha + L_{12}\beta$ and $0 = L_{21}\alpha + L_{22}\beta$.
+Then
+\[
+  (L_{21} + L_{22})(L_{11}\alpha + L_{12}\beta) - (L_{11} + L_{12})(L_{21}\alpha + L_{22}\beta)
+  \;=\; (L_{11} L_{22} - L_{12} L_{21})(\alpha - \beta). \qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Diagonal Factorization]\label{lem:diag-det}
+At any diagonal point $(w, w) \in \posR^2$ of a symmetric-antisymmetric system, we have $L_{12} = L_{11}$ and $L_{22} = -L_{21}$, hence
+\[
+  \det J_{\log}(w, w) \;=\; -2 L_{11}(w, w) L_{21}(w, w).
+\]
+Thus $L_{11}(w, w) \neq 0$ and $L_{21}(w, w) \neq 0$ guarantee nondegeneracy.
+\end{lemma}
+
+Because $F_1$ is symmetric and $F_2$ is antisymmetric, every nondegenerate off-diagonal root $(x, y)$ with $x > y > 0$ immediately produces a distinct nondegenerate symmetric twin $(y, x)$ with $y < x$.
+Furthermore, if a curve parametrization has $x(u)/y(u)$ strictly increasing in $u > 1$, then $k$ roots $1 < u_1 < \dots < u_k$ together with one diagonal root $(w_d, w_d)$ are automatically pairwise distinct because their coordinate ratios $x/y$ are strictly ordered:
+\[
+  \frac{y(u_k)}{x(u_k)} < \dots < \frac{y(u_1)}{x(u_1)} < 1 < \frac{x(u_1)}{y(u_1)} < \dots < \frac{x(u_k)}{y(u_k)}.
+\]
+This reduces pairwise distinctness of all $2k + 1$ roots to $2k$ consecutive scalar inequalities (formalized via \texttt{Fin.strictMono\_iff\_lt\_succ} in Lean~4).
+
+\section{Proof of Theorem~\ref{thm:witness1}: Elementary Switchable $B(2, 2) \ge 7$}
+
+Multiplying~\eqref{eq:w1-p1}--\eqref{eq:w1-p2} by $x > 0$ yields the symmetric-antisymmetric system
+\[
+  F_1(c_0; x, y) = c_0 + x + y - \frac{21}{20}\bigl(x^{-6} y^2 + x^2 y^{-6}\bigr), \qquad
+  F_2(x, y) = (x - y) + \bigl(x^{-6} y^2 - x^2 y^{-6}\bigr),
+\]
+with $c_0 = -103/40$ in the ON state and $c_0 = 0$ in the OFF state (when the non-constant monomial $w_* = x^{-1}$ is erased from $p_1$).
+Notice that dividing by $x$ preserves both zero sets and log-Jacobian nondegeneracy on $\posR^2$ because the log-Jacobian of $x^{-1} F_i$ differs from $x^{-1} J_{\log}(F_i)$ by a term proportional to $F_i$, which vanishes at every root.
+
+\subsection{Closed-Form 1D Reduction}
+
+Parametrize off-diagonal points with $x > y > 0$ by $x = w t$, $y = w / t$ with $t > 1$ and $w > 0$.
+Then
+\[
+  w^4 F_2(wt, w/t) = w^5(t - t^{-1}) - (t^8 - t^{-8}) = 0
+  \iff w^5 = \frac{t^8 - t^{-8}}{t - t^{-1}} =: R_7(t),
+\]
+where the division cancels cleanly into the symmetric Laurent polynomial
+\[
+  R_7(t) = (t + t^{-1}) + (t^3 + t^{-3}) + (t^5 + t^{-5}) + (t^7 + t^{-7}) > 0.
+\]
+Setting $w_7(t) = R_7(t)^{1/5}$, we obtain $F_2(w_7(t)t, w_7(t)/t) \equiv 0$, and along this curve
+\[
+  w_7(t)^4 F_1(c_0; w_7(t)t, w_7(t)/t) = H_7(t) + c_0 w_7(t)^4,
+\]
+where
+\[
+  H_7(t) = R_7(t)(t + t^{-1}) - \frac{21}{20}(t^8 + t^{-8})
+  = 2 + 2(t^2 + t^{-2}) + 2(t^4 + t^{-4}) + 2(t^6 + t^{-6}) - \frac{1}{20}(t^8 + t^{-8}).
+\]
+Along $F_2 = 0$, we have $L_{21} + L_{22} = 5(x - y) > 0$ for $t > 1$, so by Lemma~\ref{lem:curve-det} any root of $G_7(t) := H_7(t) - \frac{103}{40} w_7(t)^4$ (ON) or $H_7(t)$ (OFF) at which the derivative is nonzero lifts to a nondegenerate symmetric root pair.
+
+\subsection{Exact Rational Brackets}
+
+On $t > 1$, $R_7(t)$, $R_7'(t) > 0$, $w_7(t)$, and both parts of $H_7'(t) = H_{7,+}'(t) - H_{7,-}'(t)$ (with $H_{7,-}'(t) = \frac{2}{5}(t^7 - t^{-9})$) are strictly increasing.
+Using exact rational lower/upper bounds on $w_7(a), w_7(b)$ verified by fifth powers ($w_{\mathrm{lo}}^5 \le R_7(t) \le w_{\mathrm{hi}}^5$), we certify:
+
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Root & Bracket $(a, b)$ & Sign change & Certified deriv.\ sign & Type \\
+\midrule
+ON \#1 ($\times 2$) & $(259/200,\; 162/125)$ & $G_7(a) > 0 > G_7(b)$ & $5 R_7 G_7' < 0$ & Off-diag pair \\
+ON \#2 ($\times 2$) & $(927/500,\; 371/200)$ & $G_7(a) < 0 < G_7(b)$ & $5 R_7 G_7' > 0$ & Off-diag pair \\
+ON \#3 ($\times 2$) & $(111/40,\; 347/125)$ & $G_7(a) > 0 > G_7(b)$ & $5 R_7 G_7' < 0$ & Off-diag pair \\
+ON diag ($\times 1$) & $w \in (149/100,\; 3/2)$ & $P(a) < 0 < P(b)$ & $w^5 < (3/2)^5 < 8$ & Diagonal \\
+\midrule
+OFF \#1 ($\times 2$) & $(63/10,\; 13/2)$ & $H_7(a) > 0 > H_7(b)$ & $H_7' < 0$ & Off-diag pair \\
+OFF diag ($\times 1$) & $w = (21/20)^{1/5}$ & exact & $w^5 = 21/20 < 8$ & Diagonal \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For the diagonal roots, $w^4 F_1(c_0; w, w) = 2w^5 + c_0 w^4 - \frac{21}{10}$, $w^4 L_{11}(w, w) = w^5 + \frac{21}{5} > 0$, and $w^4 L_{21}(w, w) = w^5 - 8 < 0$ for $w < 3/2$, so Lemma~\ref{lem:diag-det} certifies nondegeneracy immediately.
+This proves \texttt{switchable\_B22\_7\_3 : SwitchableSystem 2 2 7 3}, and applying the universal $d$-fold monomial-switching theorem (\texttt{SwitchableSystem.lift} from~\cite{Besevic2026Switching}) gives all parts of Theorem~\ref{thm:witness1}.
+
+\section{Proof of Theorem~\ref{thm:witness2}: Elementary Symmetric $B(2, 3) \ge 13$}
+
+Consider the 6-monomial system~\eqref{eq:w2-f1}--\eqref{eq:w2-f2}, with exact rational parameters
+\[
+  c_0 = -\frac{872683}{400000}, \qquad
+  p_1 = -\frac{5016667}{5000000}, \qquad
+  p_2 = -\frac{3449251}{2500000}.
+\]
+Because the exponents satisfy $20 - (-87 + 23) = 84 = 4 \cdot 21$ and $23 - (-87) = 110 = 10 \cdot 11$, the substitution
+\[
+  x(u) = w_{13}(u)\, t_{13}(u), \qquad y(u) = w_{13}(u) / t_{13}(u), \qquad
+  t_{13}(u) = u^{1/10} \quad (u > 1)
+\]
+eliminates all high powers:
+\[
+  x^{20} = w_{13}^{20} u^2, \quad y^{20} = w_{13}^{20} u^{-2}, \quad
+  x^{-87} y^{23} = w_{13}^{-64} u^{-11}, \quad x^{23} y^{-87} = w_{13}^{-64} u^{11}, \quad
+  x^{-40} y^{-40} = w_{13}^{-80}.
+\]
+
+\subsection{Nonsingular Quotient Representation}
+
+Setting $r_{13}(u) = w_{13}(u)^4$, the equation $F_2 = 0$ solves to
+\[
+  r_{13}(u)^{21} = \frac{u^{11} - u^{-11}}{u^2 - u^{-2}} =: R_{13}(u).
+\]
+Crucially, although $2 \nmid 11$, the factor $u - u^{-1}$ cancels identically between numerator and denominator, yielding a completely nonsingular representation at $u = 1$:
+\begin{equation}\label{eq:R13-nonsing}
+  R_{13}(u) = \frac{S_{10}(u)}{C(u)}, \qquad
+  S_{10}(u) = 1 + \sum_{j=1}^{5}\bigl(u^{2j} + u^{-2j}\bigr), \qquad
+  C(u) = u + u^{-1} \ge 2.
+\end{equation}
+Setting $r_{13}(u) = R_{13}(u)^{1/21}$ and $w_{13}(u) = R_{13}(u)^{1/84}$, we obtain $F_2(x(u), y(u)) \equiv 0$ for all $u > 0$, and
+\[
+  r_{13}(u)^{20} F_1(x(u), y(u)) \;=\; G_{13}(u) \;:=\; p_2 + r_{13}(u)^4 H_{13}(u) + c_0 r_{13}(u)^{20},
+\]
+where $H_{13}(u) = R_{13}(u)(u^2 + u^{-2}) + p_1(u^{11} + u^{-11}) = N_H(u) / C(u)$ with the 7-term symmetric Laurent polynomial
+\[
+  N_H(u) = 2 + 2\sum_{j=1}^{4}\bigl(u^{2j} + u^{-2j}\bigr)
+           - \frac{16667}{5000000}\bigl((u^{10} + u^{-10}) + (u^{12} + u^{-12})\bigr).
+\]
+
+\subsection{Exact Odd-Symmetric Derivative Factorization}
+
+Differentiating~\eqref{eq:R13-nonsing} yields the remarkably clean identity
+\[
+  u C(u)^2 R_{13}'(u) = \sum_{m \in \{1,3,5,7,9\}} 2m\,(u^m - u^{-m}) + 9(u^{11} - u^{-11}) > 0 \qquad (\forall u > 1),
+\]
+proving strict monotonicity of $R_{13}$ and $r_{13}$ on $(1, \infty)$ in a single line.
+Even more strikingly, differentiating $G_{13}(u)$ yields the exact factorization
+\begin{equation}\label{eq:G13-deriv}
+  G_{13}'(u) \;=\; \frac{r_{13}(u)^4}{21\, u\, C(u)^3 R_{13}(u)}
+    \Bigl(P_+(u) - P_-(u) - Q_+(u)\, r_{13}(u)^{16}\Bigr),
+\end{equation}
+where $P_+(u)$ (10 odd pairs $k = 1, 3, \dots, 19$), $P_-(u)$ (2 tiny odd pairs $k = 21, 23$), and $Q_+(u)$ (6 even pairs $k = 2, 4, \dots, 12$) are \emph{strictly positive linear combinations of $u^k - u^{-k}$}, hence individually strictly increasing on $(1, \infty)$!
+Therefore, on any compact interval $[a, b] \subset (1, \infty)$ with rational bounds $r_{a,\mathrm{lo}} \le r_{13}(a) \le r_{a,\mathrm{hi}}$ and $r_{b,\mathrm{lo}} \le r_{13}(b) \le r_{b,\mathrm{hi}}$ (verified via $21$st powers), the sign of $G_{13}'$ throughout $(a, b)$ is certified purely by exact rational arithmetic:
+\begin{itemize}
+  \item $P_+(a) - P_-(b) - Q_+(b)\, r_{b,\mathrm{hi}}^{16} > 0 \implies G_{13}'(u) > 0$ on $(a, b)$;
+  \item $P_+(b) - P_-(a) - Q_+(a)\, r_{a,\mathrm{lo}}^{16} < 0 \implies G_{13}'(u) < 0$ on $(a, b)$.
+\end{itemize}
+Along $F_2 = 0$, we have $L_{21} + L_{22} = 84(x^{20} - y^{20}) = 84 r_{13}(u)^5(u^2 - u^{-2}) > 0$, so Lemma~\ref{lem:curve-det} certifies nondegeneracy at every zero.
+
+\subsection{Exact Certification of All 13 Roots}
+
+Using continued-fraction rational brackets $(a, b)$ for $u$ (at most $6$-digit denominators) and $r_{13}(a), r_{13}(b)$ (at most $10$-digit denominators), Lean~4's \texttt{norm\_num} certifies all $6$ off-diagonal root pairs:
+
+\begin{center}
+\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Root pair & Exact bracket $(a, b)$ for $u = t^{10}$ & Approx.\ $u^*$ & $G_{13}'$ & Margin on $P_+ - P_- - Q_+ r^{16}$ \\
+\midrule
+\#1 ($\times 2$) & $(47343/46423,\; 65251/63983)$ & $1.01981776$ & $> 0$ & $+7.34 \times 10^{-4}$ \\
+\#2 ($\times 2$) & $(124161/116608,\; 86122/80883)$ & $1.06477257$ & $< 0$ & $-1.04 \times 10^{-3}$ \\
+\#3 ($\times 2$) & $(82030/74289,\; 39346/35633)$ & $1.10420116$ & $> 0$ & $+1.41 \times 10^{-3}$ \\
+\#4 ($\times 2$) & $(7563/6740,\; 31658/28213)$ & $1.12210683$ & $< 0$ & $-2.04 \times 10^{-3}$ \\
+\#5 ($\times 2$) & $(9821/7622,\; 14698/11407)$ & $1.28850700$ & $> 0$ & $+6.15$ \\
+\#6 ($\times 2$) & $(4070/1983,\; 3754/1829)$ & $2.05246752$ & $< 0$ & $-1.65 \times 10^{6}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For the 13th (diagonal) root $(w, w)$ with $z = w^4$, we have
+\[
+  z^{20} F_1(w, w) = P_{\mathrm{diag}}(z) := 2 z^{25} + c_0 z^{20} + 2 p_1 z^4 + p_2 = 0.
+\]
+Setting $z_{\mathrm{lo}} = 203281 / 187431$, exact arithmetic certifies simultaneously that
+\[
+  z_{\mathrm{lo}}^{21} > \frac{11}{2}, \qquad P_{\mathrm{diag}}(z_{\mathrm{lo}}) < 0 < P_{\mathrm{diag}}\!\left(\frac{3}{2}\right).
+\]
+Hence by IVT there exists $z \in (z_{\mathrm{lo}}, 3/2)$ with $F_1(z^{1/4}, z^{1/4}) = 0 = F_2(z^{1/4}, z^{1/4})$.
+At $w = z^{1/4}$,
+\[
+  L_{11}(w, w) = 20 z^5 - 64 p_1 z^{-16} - 40 p_2 z^{-20} > 0
+\]
+(every term is strictly positive since $p_1, p_2 < 0$), and
+\[
+  z^{16} L_{21}(w, w) = 20\bigl(z^{21} - \tfrac{11}{2}\bigr) > 20\bigl(z_{\mathrm{lo}}^{21} - \tfrac{11}{2}\bigr) > 0.
+\]
+By Lemma~\ref{lem:diag-det}, the diagonal root is strictly nondegenerate.
+Since $x(u)/y(u) = u^{1/5}$ is strictly increasing on $(1, \infty)$, all $13$ roots are pairwise distinct, proving Theorem~\ref{thm:witness2}.
+
+\section{Proof of Theorem~\ref{thm:main} and Full-Spectrum Dominance}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $S_1 \subset \Z^2$ be the 6-monomial support of Theorem~\ref{thm:witness2} (containing $(0, 0)$) and let $S_2 \subset \Z^3$ be the 6-monomial support of the $d = 1$ monomial-switching lift $B(3, 2) \ge 10$ from Theorem~\ref{thm:witness1} (also containing $(0, 0, 0)$).
+Embedding $S_1$ in the first $2$ coordinates and $S_2$ in the last $3$ coordinates yields a 5-variable Laurent system whose union support shares the constant monomial $0 \in \Z^5$, so its support cardinality is at most
+\[
+  |S_1| + |S_2| - 1 \;\le\; 6 + 6 - 1 \;=\; 11 \;=\; 5 + 5 + 1.
+\]
+Its set of positive nondegenerate roots is the Cartesian product of the $13$ roots of Theorem~\ref{thm:witness2} and the $10$ roots of $B(3, 2) \ge 10$, giving $13 \times 10 = 130$ distinct nondegenerate positive roots (with block-diagonal nonsingular log-Jacobian).
+Clearing negative exponents uniformly by multiplying each equation by a single positive monomial $\prod_{j=1}^{5} x_j^{s_j}$ preserves both support cardinality and nondegenerate positive roots, establishing $B(5, 5) \ge 130$.
+
+Iterating the same disjoint product $r \ge 1$ times yields a $(5r)$-variable system on at most $10r + 1 = 5r + 5r + 1$ monomials with $130^r$ nondegenerate positive roots, i.e., $B(5r, 5r) \ge 130^r$.
+Finally, since $7^5 = 16\,807 < 16\,900 = 130^2$, raising both sides to the $1/10$-th and $1/20$-th powers gives $\sqrt{7} < 130^{1/5}$ and $7^{1/4} < 130^{1/10}$.
+\end{proof}
+
+\subsection{100\% Full-Spectrum Dominance on $\alpha \in (0, 1)$}
+
+In~\cite{Besevic2026Switching}, we proved that universal $d$-fold monomial switching achieves $\xi(\alpha)$ strictly exceeding the four-source published envelope (Descartes, BRS, BSS 2018~\cite{BSS2018}, and El Hilany 2017~\cite{ElHilany2017}) on every off-diagonal ray $\alpha \in (0, 1/2) \cup (1/2, 1)$.
+Theorem~\ref{thm:main} strictly surpasses El Hilany's bound~\eqref{eq:el-hilany} at the remaining diagonal point $\alpha = 1/2$ as well, establishing strict improvement over the published state-of-the-art asymptotic envelope across the entire open interval $\alpha \in (0, 1)$.
+
+\section{Machine Verification and 260-Digit Independent Certification}
+
+\subsection{Pure Lean~4.36.0 Formalization}
+
+\begin{sloppypar}
+All results in this paper are formalized in Lean~4.36.0 / Mathlib4 across seven modules (\texttt{PrimalSystem}, \texttt{RootPersistence}, \texttt{SwitchLift}, \texttt{SymmetricReduction}, \texttt{WitnessB22}, \texttt{WitnessB23}, and \texttt{DiagonalRecord}).
+Automated auditing via \texttt{DiagonalFewnomial/Audit.lean} confirms that all $17$ headline theorems depend strictly on the standard foundational axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero \texttt{sorry}, zero \texttt{admit}, and zero \texttt{native\_decide}.
+\end{sloppypar}
+
+\subsection{Independent 260-Digit Numerical Certification}
+
+As an independent double check on explicit coordinates (including explicit $\varepsilon = 10^{-8}$ monomial-switching realizations in 3D and 5D), \texttt{scripts/verify\_diagonal\_records.py} refines every root of all six explicit systems in $260$-digit \texttt{mpmath} arithmetic and checks the strict local-scale residual $\|F(x)\|_2 / (\|J_F(x)\|_F \|x\|_2)$ and relative Newton step $\|J_F(x)^{-1} F(x)\|_2 / \|x\|_2$:
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Explicit system & $(n, k, m)$ & Roots & Max local res. & Max rel.\ step & $\min |\det J_{\log}|$ & Min sep. \\
+\midrule
+Witness 1 ON: $B(2, 2) \ge 7$ & $(2, 2, 5)$ & $7$ & $2.68 \times 10^{-262}$ & $1.51 \times 10^{-259}$ & $5.31 \times 10^{-2}$ & $0.746$ \\
+Witness 1 OFF: $3$ roots & $(2, 1, 4)$ & $3$ & $4.29 \times 10^{-262}$ & $2.85 \times 10^{-260}$ & $2.44 \times 10^{-1}$ & $85.59$ \\
+Lifted 3D ($d=1$): $B(3, 2) \ge 10$ & $(3, 2, 6)$ & $10$ & $6.35 \times 10^{-262}$ & $1.21 \times 10^{-259}$ & $2.44 \times 10^{-9}$ & $0.746$ \\
+Lifted 3D ($d=2$): $B(3, 3) \ge 17$ & $(3, 3, 7)$ & $17$ & $2.66 \times 10^{-261}$ & $2.05 \times 10^{-259}$ & $2.44 \times 10^{-9}$ & $0.746$ \\
+Witness 2: $B(2, 3) \ge 13$ & $(2, 3, 6)$ & $13$ & $6.64 \times 10^{-262}$ & $3.31 \times 10^{-255}$ & $9.67 \times 10^{-6}$ & $0.00258$ \\
+\textbf{Headline 5D: $B(5, 5) \ge 130$} & $(5, 5, 11)$ & $\mathbf{130}$ & $\mathbf{5.00 \times 10^{-262}}$ & $\mathbf{2.25 \times 10^{-255}}$ & $2.36 \times 10^{-14}$ & $0.00258$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{9}
+
+\bibitem{Besevic2026Switching}
+I.~Besevic, \emph{Universal $d$-Fold Monomial Switching for Fewnomial Lower Bounds},
+Zenodo (2026), \url{https://doi.org/10.5281/zenodo.24655311}.
+
+\bibitem{BRS2009}
+F.~Bihan, J.~M.~Rojas, and F.~Sottile,
+\emph{On the sharpness of fewnomial bounds and the number of components of fewnomial hypersurfaces},
+in \emph{Algorithms in Algebraic Geometry}, IMA Vol.\ Math.\ Appl.\ \textbf{146}, Springer (2008), 15--20.
+
+\bibitem{BSS2018}
+F.~Bihan, F.~Santos, and P.-J.~Spaenlehauer,
+\emph{A polyhedral method for sparse systems with many positive solutions},
+SIAM J.\ Appl.\ Algebra Geom.\ \textbf{2} (2018), no.~4, 620--645.
+
+\bibitem{BihanSottile2007}
+F.~Bihan and F.~Sottile,
+\emph{New fewnomial upper bounds from Gale dual polynomial systems},
+Moscow Math.\ J.\ \textbf{7} (2007), no.~3, 387--407.
+
+\bibitem{ElHilany2017}
+B.~El Hilany,
+\emph{Constructing polynomial systems with many positive solutions using tropical geometry},
+Rev.\ Mat.\ Complut.\ \textbf{30} (2017), 525--544.
+
+\bibitem{Haas2002}
+B.~Haas,
+\emph{A simple counterexample to Kouchnirenko's conjecture},
+Beitr\"age Algebra Geom.\ \textbf{43} (2002), no.~1, 1--8.
+
+\bibitem{Khovanskii1991}
+A.~G.~Khovanskii,
+\emph{Fewnomials},
+Translations of Mathematical Monographs \textbf{88}, American Mathematical Society, Providence, RI, 1991.
+
+\bibitem{LRW2003}
+T.-Y.~Li, J.~M.~Rojas, and X.~Wang,
+\emph{Counting real connected components of trinomial curve intersections and $m$-nomial hypersurfaces},
+Discrete Comput.\ Geom.\ \textbf{30} (2003), 379--414.
+
+\end{thebibliography}
+
+\end{document}

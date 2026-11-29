@@ -6,6 +6,8 @@ import DiagonalFewnomial
 #print axioms DiagonalFewnomial.bound_B33_ge_17
 #print axioms DiagonalFewnomial.hasLaurent_B23_13
 #print axioms DiagonalFewnomial.bound_B23_ge_13
+#print axioms DiagonalFewnomial.bound_B2r_3r_ge_13_pow
+#print axioms DiagonalFewnomial.global_max_xi_gt_el_hilany
 #print axioms DiagonalFewnomial.bound_B55_ge_130
 #print axioms DiagonalFewnomial.bound_B5r_5r_ge_130_pow
 #print axioms DiagonalFewnomial.bound_B10_10_ge_16900

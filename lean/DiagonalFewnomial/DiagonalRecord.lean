@@ -3,27 +3,49 @@ import DiagonalFewnomial.WitnessB23
 
 namespace DiagonalFewnomial
 
-/-! # Breaking the Diagonal Fewnomial World Record (`α = 1/2`)
+/-! # Elementary Symmetric Fewnomial Records: `ξ(2/5) ≥ 13^(1/5)` and `B(5, 5) ≥ 130`
 
 Combining our two 100% pure Lean 4 elementary witnesses:
-1. `switchable_B32_10_3 : SwitchableSystem 3 2 10 3` (obtained by applying the universal
-   `d = 1` monomial-switching lift to `switchable_B22_7_3 : SwitchableSystem 2 2 7 3`), and
-2. `hasLaurent_B23_13 : HasLaurentSystem 2 3 13` (a 6-monomial symmetric bivariate system),
+1. `hasLaurent_B23_13 : HasLaurentSystem 2 3 13` (a 6-monomial symmetric bivariate system), and
+2. `switchable_B32_10_3 : SwitchableSystem 3 2 10 3` (obtained by applying the universal
+   `d = 1` monomial-switching lift to the small-exponent switchable witness
+   `switchable_B22_7_3 : SwitchableSystem 2 2 7 3`),
 
-via the disjoint product `HasLaurentSystem.mul` yields an explicit 5-variable, 11-monomial
-(`k = 5`) polynomial system with `13 × 10 = 130` distinct nondegenerate positive roots:
-```
-  B(5, 5) ≥ 130,     ∀ r ≥ 1,  B(5r, 5r) ≥ 130^r.
-```
-Since `130² = 16,900 > 16,807 = 7⁵`, the diagonal growth base strictly exceeds El Hilany's
-(2017) 9-year-old world record `√7 ≈ 2.6457513`:
-```
-  130^(1/5) ≈ 2.6472122 > 2.6457513 ≈ √7,
-  ξ(1/2) ≥ 130^(1/10) ≈ 1.6270256 > 1.6265766 ≈ 7^(1/4).
-```
+yields two main asymptotic consequences:
+- **New global maximum of `ξ(α)` off the diagonal (`α = 2/5`):**
+  `B(2r, 3r) ≥ 13^r` (`∀ r ≥ 1`), giving `ξ(2/5) ≥ 13^(1/5) ≈ 1.67028 > 1.62658 ≈ 7^(1/4)`
+  (`+2.69%`, since `13^4 = 28,561 > 16,807 = 7^5`).
+- **Strict diagonal improvement (`α = 1/2`):**
+  taking the disjoint product `HasLaurentSystem.mul` gives an explicit 5-variable, 11-monomial
+  (`k = 5`) polynomial system with `13 × 10 = 130` distinct nondegenerate positive roots:
+  `B(5, 5) ≥ 130`, `B(5r, 5r) ≥ 130^r` (`∀ r ≥ 1`), with explicit crossover
+  `B(10, 10) ≥ 16,900 > 16,807 = 7^5` and `130^(1/5) ≈ 2.64721 > 2.64575 ≈ √7`.
 -/
 
-/-! ## Section 1: Headline Diagonal World Record `B(5, 5) ≥ 130` & Infinite Family -/
+/-! ## Section 1: Global Maximum Growth Constant `ξ(2/5) ≥ 13^(1/5)` -/
+
+/-- **Infinite Off-Diagonal Family (`α = 2/5`):** for every `r ≥ 1`, `B(2r, 3r) ≥ 13^r`. -/
+theorem bound_B2r_3r_ge_13_pow (r : ℕ) (hr : 1 ≤ r) :
+    AttainsFewnomialBound (2 * r) (3 * r) (13 ^ r) := by
+  have h := (hasLaurent_B23_13.pow r hr).toSparseSystem
+  simpa [Nat.mul_comm] using h
+
+/-- The asymptotic growth constant `ξ(2/5) ≥ 13^(1/5) ≈ 1.67028` strictly exceeds the previous
+    global maximum `7^(1/4) ≈ 1.62658` (since `7^5 = 16,807 < 28,561 = 13^4`). -/
+theorem global_max_xi_gt_el_hilany :
+    (7 : ℝ) ^ ((1 : ℝ) / 4) < (13 : ℝ) ^ ((1 : ℝ) / 5) := by
+  have hpos2 : (0 : ℝ) ≤ (13 : ℝ) ^ ((1 : ℝ) / 5) := Real.rpow_nonneg (by norm_num) _
+  have hpow : ((7 : ℝ) ^ ((1 : ℝ) / 4)) ^ (20 : ℕ) < ((13 : ℝ) ^ ((1 : ℝ) / 5)) ^ (20 : ℕ) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num),
+        ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]
+    norm_num
+  by_contra hge
+  push Not at hge
+  have hle : ((13 : ℝ) ^ ((1 : ℝ) / 5)) ^ (20 : ℕ) ≤ ((7 : ℝ) ^ ((1 : ℝ) / 4)) ^ (20 : ℕ) :=
+    pow_le_pow_left₀ hpos2 hge 20
+  linarith
+
+/-! ## Section 2: Diagonal Improvement `B(5, 5) ≥ 130` & Infinite Family -/
 
 /-- Disjoint product of `HasLaurentSystem 2 3 13` and `HasLaurentSystem 3 2 10`:
     an explicit 5-variable, 11-monomial (`k = 5`) Laurent system with `130` nondegenerate

@@ -339,22 +339,78 @@ def main():
     )
 
     # ------------------------------------------------------------------
-    # 5. Exact Comparison Against El Hilany (2017) & Full Spectrum alpha in (0, 1)
+    # 5. Four-Source Published DP Benchmark & Asymptotic Comparison
     # ------------------------------------------------------------------
     print("\n" + "-" * 115)
-    print("ASYMPTOTIC & DIAGONAL COMPARISON (EXACT + 50-DIGIT EVALUATION)")
+    print("FOUR-SOURCE PUBLISHED BENCHMARK (Descartes, BRS, El Hilany 2017, BSS 2018 Thm. B) & ASYMPTOTIC GROWTH")
     print("-" * 115)
-    assert 130 ** 2 == 16900 and 7 ** 5 == 16807 and 130 ** 2 > 7 ** 5
+
+    def bss_F(i, j):
+        # Delannoy-type count from Bihan-Santos-Spaenlehauer (SIAGA 2018, Thm. B)
+        # F(i, j) = sum_{l=0}^{min(i, j)} C(i, l) C(j, l) 2^l
+        import math
+        return sum(math.comb(i, l) * math.comb(j, l) * (1 << l) for l in range(min(i, j) + 1))
+
+    def bss_thmB_exact(d, k):
+        # Bihan-Santos-Spaenlehauer (SIAGA 2018, Thm. B)
+        if d < 1 or k < 1:
+            return 1
+        i, j = d // 2, k // 2
+        if d % 2 == 0 and k % 2 == 0:
+            return bss_F(i, j) if (i >= 2 and j >= 1) else 0
+        if d % 2 == 0 and k % 2 == 1:
+            return (j * bss_F(i, j)) // (i + j) if (i >= 2 and j >= 1) else 0
+        if d % 2 == 1 and k % 2 == 0:
+            return ((i + 1) * bss_F(i + 1, j)) // (i + j + 1) if (i >= 1 and j >= 1) else 0
+        return 2 * bss_F(i, j - 1) if (i >= 2 and j >= 2) else 0
+
+    def classical_dp(max_n, max_k):
+        atoms = [(2, 2, 7)]
+        for d in range(1, max(max_n, max_k) + 1):
+            atoms.append((d, 1, d + 1))
+            atoms.append((1, d, d + 1))
+        for d in range(2, max_n + 1):
+            for k in range(2, max_k + 1):
+                v = max(bss_thmB_exact(d, k), bss_thmB_exact(k, d))
+                if v > 1:
+                    atoms.append((d, k, v))
+        dp = [[1] * (max_k + 1) for _ in range(max_n + 1)]
+        for n in range(max_n + 1):
+            for k in range(max_k + 1):
+                best = dp[n][k]
+                if n > 0:
+                    best = max(best, dp[n - 1][k])
+                if k > 0:
+                    best = max(best, dp[n][k - 1])
+                for a, b, v in atoms:
+                    if a <= n and b <= k:
+                        best = max(best, dp[n - a][k - b] * v)
+                dp[n][k] = best
+        return dp
+
+    dp = classical_dp(10, 10)
+    expected_dp = {
+        (2, 2): 7, (3, 2): 7, (2, 3): 7, (3, 3): 14, (4, 3): 21,
+        (4, 4): 49, (5, 5): 98, (7, 7): 686, (9, 9): 4802, (10, 10): 16807,
+    }
+    for (n, k), exp in expected_dp.items():
+        assert dp[n][k] == exp, f"DP mismatch at ({n},{k}): got {dp[n][k]}, expected {exp}"
+    print("[PASS] Four-source DP exact values verified: C_DP(2,3)=7, C_DP(3,2)=7, C_DP(3,3)=14, C_DP(5,5)=98, C_DP(10,10)=16807.")
+
+    assert 13 ** 4 == 28561 and 7 ** 5 == 16807 and 13 ** 4 > 7 ** 5
+    assert 130 ** 2 == 16900 and 130 ** 2 > 7 ** 5
+    xi_old = mp.mpf(7) ** (mp.mpf(1) / 4)
+    xi_25 = mp.mpf(13) ** (mp.mpf(1) / 5)
+    xi_diag = mp.mpf(130) ** (mp.mpf(1) / 10)
     base_old = mp.sqrt(7)
     base_new = mp.mpf(130) ** (mp.mpf(1) / 5)
-    xi_old = mp.mpf(7) ** (mp.mpf(1) / 4)
-    xi_new = mp.mpf(130) ** (mp.mpf(1) / 10)
-    print(f"Exact integer crossover at n=k=10 : 130^2 = {130**2} > {7**5} = 7^5")
-    print(f"Diagonal base B(n,n)^(1/n)        : old = sqrt(7)   = {mp.nstr(base_old, 15)}")
-    print(f"                                    new = 130^(1/5) = {mp.nstr(base_new, 15)}  (delta = +{mp.nstr(base_new - base_old, 6)})")
-    print(f"Diagonal constant xi(1/2)         : old = 7^(1/4)   = {mp.nstr(xi_old, 15)}")
-    print(f"                                    new = 130^(1/10)= {mp.nstr(xi_new, 15)}  (delta = +{mp.nstr(xi_new - xi_old, 6)})")
-    print("\nALL 170 ROOTS ACROSS ALL 6 SYSTEMS CERTIFIED TO < 1e-220 LOCAL-SCALE RESIDUAL. EXIT 0.")
+
+    print(f"Global max xi(alpha) [alpha=2/5]  : 13^(1/5)  = {mp.nstr(xi_25, 15)} vs prev max 7^(1/4) = {mp.nstr(xi_old, 15)} (+{mp.nstr((xi_25/xi_old - 1)*100, 4)}%)")
+    print(f"Exact integer comparison (n+k=20) : 13^4 = {13**4} > {7**5} = 7^5 (+{mp.nstr((mp.mpf(13**4)/7**5 - 1)*100, 4)}%)")
+    print(f"Diagonal crossover (n=k=10)       : 130^2 = {130**2} > {7**5} = 7^5")
+    print(f"Diagonal base B(n,n)^(1/n)        : 130^(1/5) = {mp.nstr(base_new, 15)} vs sqrt(7) = {mp.nstr(base_old, 15)} (+{mp.nstr((base_new/base_old - 1)*100, 4)}%)")
+    print(f"Diagonal constant xi(1/2)         : 130^(1/10)= {mp.nstr(xi_diag, 15)} vs 7^(1/4) = {mp.nstr(xi_old, 15)} (+{mp.nstr((xi_diag/xi_old - 1)*100, 4)}%)")
+    print("\nALL 170 ROOTS ACROSS ALL 6 SYSTEMS + 4-SOURCE DP CERTIFIED (< 1e-220 LOCAL RESIDUAL). EXIT 0.")
 
 
 if __name__ == "__main__":

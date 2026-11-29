@@ -1,6 +1,6 @@
 # Elementary Symmetric Fewnomial Systems: $B(2, 3) \ge 13$, Maximum Growth $\xi(2/5) \ge 13^{1/5}$, and Diagonal Improvement $B(5, 5) \ge 130$
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24660620.svg)](https://doi.org/10.5281/zenodo.24660620)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24661306.svg)](https://doi.org/10.5281/zenodo.24661306)
 
 **Pure Lean 4.36.0 Formalization** (**19 audited declarations**, zero `sorry`, zero `admit`, zero `native_decide`, strictly `[propext, Classical.choice, Quot.sound]`, zero tropical geometry) + **260-digit `mpmath` Independent Certification (170 roots across 6 systems, local-scale residual $< 10^{-260}$)** + **Four-Source Published DP Audit** + **AMS LaTeX Paper**.
 

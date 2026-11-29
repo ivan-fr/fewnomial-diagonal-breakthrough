@@ -1,5 +1,7 @@
 # Breaking the Diagonal Fewnomial World Record: $B(5, 5) \ge 130$ and Strict Dominance Over El Hilany (2017)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24660620.svg)](https://doi.org/10.5281/zenodo.24660620)
+
 **100% Pure Lean 4.36.0 Formalization** (**17 audited headline theorems**, zero `sorry`, zero `admit`, zero `native_decide`, strictly `[propext, Classical.choice, Quot.sound]`, zero tropical geometry) + **260-digit `mpmath` Independent Certification (170 roots across 6 systems, local-scale residual $< 10^{-260}$)** + **AMS LaTeX Paper**.
 
 ## Headline Result: Breaking El Hilany's 9-Year-Old Diagonal Record ($\alpha = \frac{1}{2}$)
